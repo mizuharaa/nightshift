@@ -2,6 +2,9 @@
 
 You sleep. Your agent works through the queue. You review the branches in the morning.
 
+[Explore the website](https://nightshift-agent.true-fig-0828.chatgpt.site)
+or [read the design notes](docs/DESIGN.md).
+
 Nightshift is a local runner for coding agents you already use. Pick the repos,
 set a check and a stopping point, then let it work on one small task at a time.
 It can find TODOs and unfinished handoffs, keep a map of related projects, and
