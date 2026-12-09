@@ -1,0 +1,45 @@
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+(async () => {
+  const browser = await chromium.launch({channel:'chrome',headless:true});
+  const errors = [], external = [];
+  const root = process.env.SITE_URL || 'http://127.0.0.1:4174';
+  const origin = new URL(root).origin;
+  const output = path.resolve('.impeccable/review/site'); fs.mkdirSync(output,{recursive:true});
+  const page = await browser.newPage();
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin===origin || url.protocol==='data:') return route.continue();external.push(url.href);return route.abort();});
+  await page.goto(root);await page.evaluate(()=>document.fonts.ready);
+  for(const [width,height] of [[320,900],[390,900],[768,1024],[1440,1000]]) {
+    await page.setViewportSize({width,height});
+    await page.evaluate(()=>window.scrollTo(0,0));
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`Overflow at ${width}`);
+    await page.screenshot({path:path.join(output,`${width===1440?'desktop':width===390?'mobile':width+'px'}.png`),fullPage:true});
+    if(width===1440 || width===390) await page.screenshot({path:path.join(output,`opening-${width}.png`)});
+  }
+  await page.setViewportSize({width:1440,height:1000});
+  await page.locator('[data-step="1"]').click();assert.match(await page.locator('#step-tag').textContent(),/place to work/);
+  await page.locator('#play-demo').click();assert.match(await page.locator('#play-demo').textContent(),/Pause/);
+  await page.waitForFunction(()=>document.querySelector('#step-tag').textContent==='Good morning');
+  assert.match(await page.locator('#play-demo').textContent(),/Replay/);
+  await page.locator('[data-review="1"]').click();assert.match(await page.locator('#review-detail').textContent(),/still fails/);
+  await page.locator('[data-review="2"]').click();assert.match(await page.locator('#review-detail').textContent(),/not been approved/);
+  await page.locator('.graph-node').filter({hasText:'Keep focus visible'}).click();assert.equal(await page.locator('#node-title').textContent(),'Keep focus visible');
+  const upload = value => page.locator('#graph-file').setInputFiles({name:'graph.json',mimeType:'application/json',buffer:Buffer.from(typeof value==='string'?value:JSON.stringify(value))});
+  await upload('broken json');assert.match(await page.locator('#graph-note').textContent(),/not valid JSON/);
+  await upload({nodes:[{id:'one',label:'<img src=x onerror=alert(1)>',type:'repo'}],edges:[]});
+  assert.equal(await page.locator('#node-title').textContent(),'<img src=x onerror=alert(1)>');assert.equal(await page.locator('#node-title img').count(),0);
+  await upload({nodes:[{id:'x',label:'x'},{id:'x',label:'duplicate'}],edges:[]});assert.match(await page.locator('#graph-note').textContent(),/unique id/);
+  await upload({nodes:[{id:'x',label:'x'}],edges:[{source:'x',target:'absent'}]});assert.match(await page.locator('#graph-note').textContent(),/existing node/);
+  await page.locator('#reset-graph').click();assert.equal(await page.locator('.graph-node').count(),8);
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text}},configurable:true}));
+  await page.locator('#copy-command').click();assert.match(await page.evaluate(()=>window.copied),/--until 07:00/);
+  await page.getByText('Can it keep working until morning?',{exact:true}).click();assert(await page.locator('details').nth(1).getAttribute('open')!==null);
+  await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollBehavior),'auto');
+  const badLinks=await page.locator('a[href^="#"]').evaluateAll(links=>links.filter(a=>a.hash && !document.getElementById(a.hash.slice(1))).map(a=>a.hash));assert.deepEqual(badLinks,[]);
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  console.log('Site checks passed: four widths, demo stages and playback, review states, graph selection/import/validation/XSS, clipboard, FAQ, reduced motion, internal links; zero page errors or external requests.');
+  await browser.close();
+})().catch(error=>{console.error(error);process.exit(1)});
