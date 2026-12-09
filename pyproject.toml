@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nightshift-local"
+version = "0.1.0"
+description = "A local overnight queue for coding agents, with a morning review."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{name = "Nightshift contributors"}]
+dependencies = []
+
+[project.scripts]
+nightshift = "nightshift.cli:main"
+
+[tool.setuptools]
+packages = ["nightshift"]

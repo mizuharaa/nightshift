@@ -1,0 +1,13 @@
+{
+  "repos": [
+    {
+      "name": "your-project",
+      "path": "../your-project",
+      "base": "main",
+      "check": ["python", "-m", "unittest", "discover", "-s", "tests"]
+    }
+  ],
+  "agent": ["codex", "exec", "--sandbox", "workspace-write", "{prompt}"],
+  "max_tasks": 3,
+  "timeout_seconds": 900
+}
