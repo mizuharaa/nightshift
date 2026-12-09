@@ -80,6 +80,16 @@ class NightshiftTest(unittest.TestCase):
         scan(self.config, self.db, self.state)
         self.assertEqual(len(tasks(self.db)), 1)
 
+    def test_scanner_does_not_turn_source_fixture_strings_into_tasks(self):
+        source = "source.write_text('# TODO: this is a test fixture')\n#TODO: this is real work\n"
+        (self.repo / "fixture.py").write_text(source, encoding="utf-8")
+        self.git("add", "fixture.py")
+        scan(self.config, self.db, self.state)
+        goals = [task["goal"] for task in tasks(self.db)]
+        self.assertEqual(len(goals), 2)
+        self.assertIn("this is real work", goals)
+        self.assertFalse(any("test fixture" in goal for goal in goals))
+
     def test_config_rejects_duplicate_roots_and_bad_commands(self):
         self.assertEqual(load_config(self.config_path)["max_tasks"], 3)
         invalid = dict(self.config, agent="echo unsafe")
@@ -163,6 +173,15 @@ class NightshiftTest(unittest.TestCase):
                          self.state / "deadline.log", self.state, time.time() + .3, 20)
         self.assertEqual(result["reason"], "deadline reached")
         self.assertLess(result["seconds"], 8)
+
+    def test_morning_deadline_uses_target_day_local_offset(self):
+        class BeforeFallback(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls(2026, 10, 31, 23, 30)
+
+        with patch("nightshift.runner.datetime", BeforeFallback):
+            self.assertEqual(deadline("07:00"), datetime(2026, 11, 1, 7).timestamp())
 
     def test_stop_terminates_active_command(self):
         timer = threading.Timer(.3, lambda: (self.state / "STOP").write_text("stop"))

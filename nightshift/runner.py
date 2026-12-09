@@ -25,7 +25,8 @@ def deadline(value):
     try:
         if re.fullmatch(r"\d{2}:\d{2}", value):
             hour, minute = map(int, value.split(":"))
-            current = datetime.now().astimezone()
+            # Resolve the target's local UTC offset, including an overnight DST change.
+            current = datetime.now()
             target = current.replace(hour=hour, minute=minute, second=0, microsecond=0)
             if target <= current:
                 target += timedelta(days=1)

@@ -116,7 +116,10 @@ def scan(config, db, state):
             for number, line in enumerate(text.splitlines(), 1):
                 if handoff and line.startswith("#"):
                     open_section = bool(re.search(r"next|unfinished|open work|remaining", line, re.I))
-                match = re.search(r"\b(?:TODO|FIXME)(?:\([^)]*\))?[: ]+(.{5,240})", line)
+                prefix = r"^\s*(?:#+|//|/\*+|\*|<!--)\s*"
+                if Path(relative).suffix in {".md", ".txt"}:
+                    prefix = r"^\s*(?:(?:#+|//|/\*+|\*|<!--)\s*|[-*]\s+)?"
+                match = re.match(prefix + r"(?:TODO|FIXME)(?:\([^)]*\))?[: ]+(.{5,240})", line)
                 goal = match.group(1).strip() if match else ""
                 if not goal and handoff and open_section and re.match(r"\s*[-*] ", line):
                     goal = line.strip()[2:242]
