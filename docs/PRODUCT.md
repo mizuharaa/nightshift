@@ -14,8 +14,8 @@ isolated branches, real checks and readable results matter more than volume.
 
 ## Stack
 
-Proposed: Python 3.11+ stdlib local runner and static HTML/CSS/JavaScript website.
-The user's stack question is pending. This is an implementation assumption.
+Python 3.11+ stdlib local runner and static HTML/CSS/JavaScript website. These
+implementation choices keep the runner dependency-free and the site easy to host.
 
 ## Capabilities and constraints
 
@@ -28,7 +28,7 @@ The public website cannot launch work on visitors' computers.
 
 ## Brand and evidence
 
-Working name Nightshift, pending user answer. Simple technical language and a
+Working name Nightshift. Simple technical language and a
 distinctive web experience. No supplied customers, benchmarks or testimonials.
 Public examples must be labeled. Existing Nightshift skill informs the queue,
 budget, checks, morning review and lessons. Hermes is a reference, not a partner.

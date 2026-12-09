@@ -61,7 +61,7 @@ function selectNode(id) {
     button.classList.toggle('active',active); button.setAttribute('aria-pressed',String(active));
   });
   document.querySelectorAll('.connections path').forEach(path=>path.classList.toggle('highlight',path.dataset.source===id || path.dataset.target===id));
-  $('#node-kind').textContent = node.type === 'repo' ? 'REPOSITORY' : node.type.toUpperCase();
+  $('#node-kind').textContent = node.type === 'repo' ? 'repository' : node.type;
   $('#node-title').textContent = node.label;
   $('#node-description').textContent = node.description || 'A node from your local Nightshift graph export. Its connected notes remain in your local vault.';
   const neighbors = new Set(graphData.edges.filter(e=>e.source===id || e.target===id).map(e=>e.source===id ? e.target : e.source));
