@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T23:49:12Z",
+  "title": "Design System: Nightshift",
+  "extensions": {
+    "colorMeta": {
+      "night": {"role":"neutral","displayName":"Night olive","canonical":"#171a17","tonalRamp":["oklch(15% 0.01 145)","oklch(27% 0.015 145)","oklch(39% 0.02 145)","oklch(51% 0.02 145)","oklch(63% 0.02 145)","oklch(75% 0.015 145)","oklch(87% 0.01 145)","oklch(95% 0.005 145)"]},
+      "panel": {"role":"neutral","displayName":"Raised olive","canonical":"#222720","tonalRamp":["oklch(15% 0.01 135)","oklch(27% 0.02 135)","oklch(39% 0.025 135)","oklch(51% 0.025 135)","oklch(63% 0.025 135)","oklch(75% 0.02 135)","oklch(87% 0.01 135)","oklch(95% 0.005 135)"]},
+      "line": {"role":"neutral","displayName":"Olive rule","canonical":"#424b3d","tonalRamp":["oklch(15% 0.01 135)","oklch(27% 0.025 135)","oklch(39% 0.035 135)","oklch(51% 0.035 135)","oklch(63% 0.035 135)","oklch(75% 0.025 135)","oklch(87% 0.015 135)","oklch(95% 0.005 135)"]},
+      "white": {"role":"neutral","displayName":"Warm white","canonical":"#f0f1e9","tonalRamp":["oklch(15% 0.005 110)","oklch(27% 0.01 110)","oklch(39% 0.015 110)","oklch(51% 0.015 110)","oklch(63% 0.015 110)","oklch(75% 0.015 110)","oklch(87% 0.01 110)","oklch(95% 0.005 110)"]},
+      "muted": {"role":"neutral","displayName":"Sage text","canonical":"#bac2b2","tonalRamp":["oklch(15% 0.01 125)","oklch(27% 0.02 125)","oklch(39% 0.03 125)","oklch(51% 0.03 125)","oklch(63% 0.03 125)","oklch(75% 0.025 125)","oklch(87% 0.015 125)","oklch(95% 0.005 125)"]},
+      "lime": {"role":"primary","displayName":"Pale chartreuse","canonical":"#e1eba0","tonalRamp":["oklch(15% 0.025 115)","oklch(27% 0.05 115)","oklch(39% 0.075 115)","oklch(51% 0.1 115)","oklch(63% 0.11 115)","oklch(75% 0.1 115)","oklch(87% 0.075 115)","oklch(95% 0.025 115)"]},
+      "peach": {"role":"secondary","displayName":"Apricot dawn","canonical":"#edaa84","tonalRamp":["oklch(15% 0.02 50)","oklch(27% 0.04 50)","oklch(39% 0.07 50)","oklch(51% 0.1 50)","oklch(63% 0.11 50)","oklch(75% 0.1 50)","oklch(87% 0.065 50)","oklch(95% 0.02 50)"]},
+      "lilac": {"role":"tertiary","displayName":"Proposal lilac","canonical":"#b9aed7","tonalRamp":["oklch(15% 0.015 300)","oklch(27% 0.03 300)","oklch(39% 0.05 300)","oklch(51% 0.065 300)","oklch(63% 0.065 300)","oklch(75% 0.055 300)","oklch(87% 0.03 300)","oklch(95% 0.01 300)"]},
+      "ink": {"role":"neutral","displayName":"Daylight ink","canonical":"#222a20","tonalRamp":["oklch(15% 0.01 140)","oklch(27% 0.02 140)","oklch(39% 0.03 140)","oklch(51% 0.03 140)","oklch(63% 0.03 140)","oklch(75% 0.02 140)","oklch(87% 0.01 140)","oklch(95% 0.005 140)"]}
+    },
+    "typographyMeta": {
+      "display":{"displayName":"Opening display","purpose":"Bricolage Grotesque, self-hosted as Bricolage; mobile clamp(48px, 10vw, 76px)."},
+      "headline":{"displayName":"Section heading","purpose":"Major section entry; 36px on mobile."},
+      "title":{"displayName":"Item title","purpose":"Short routine headings."},
+      "body":{"displayName":"Explanatory copy","purpose":"Self-hosted DM Sans; routine paragraphs use 55ch maximum and 15px mobile text."},
+      "label":{"displayName":"Supporting label","purpose":"Graph nodes and ordinary metadata, not decorative eyebrows."},
+      "button":{"displayName":"Action label","purpose":"Compact, semibold controls with no wrapping."}
+    },
+    "shadows": [],
+    "motion": [
+      {"name":"route-travel","value":"travel 2s linear infinite","purpose":"Only while the user plays the example. Reduced motion removes the travelling dash."},
+      {"name":"anchor-scroll","value":"smooth","purpose":"Section navigation; auto under prefers-reduced-motion."}
+    ],
+    "breakpoints": [{"name":"narrow-phone","value":"380px"},{"name":"stack","value":"760px"},{"name":"compact-desktop","value":"1050px"},{"name":"wide","value":"1600px"}]
+  },
+  "components": [
+    {
+      "name":"Preview badge","kind":"chip","refersTo":"preview-badge","description":"Passive release label beside the wordmark; hidden on the narrowest phones.",
+      "html":"<span class=\"ds-preview\">preview</span>",
+      "css":".ds-preview{display:inline-block;padding:4px 8px;border:1px solid var(--line,#424b3d);border-radius:5px;color:var(--muted,#bac2b2);background:var(--night,#171a17);font:400 12px 'DM Sans',sans-serif;letter-spacing:0}@media(max-width:380px){.ds-preview{display:none}}"
+    },
+    {
+      "name":"Primary button","kind":"button","refersTo":"button-primary","description":"User-started example control.",
+      "html":"<button class=\"ds-primary\"><svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"m7 4 9 6-9 6Z\"/></svg>Play the night</button>",
+      "css":".ds-primary{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:13px 20px;border:0;border-radius:6px;background:var(--lime,#e1eba0);color:var(--night,#171a17);font:600 14px 'DM Sans',sans-serif;white-space:nowrap;cursor:pointer}.ds-primary svg{width:15px;height:21px;fill:currentColor}.ds-primary:hover{filter:brightness(1.09)}.ds-primary:focus-visible{outline:3px solid var(--peach,#edaa84);outline-offset:5px}"
+    },
+    {
+      "name":"Ink button","kind":"button","refersTo":"button-ink","description":"Primary installation link on the chartreuse section.",
+      "html":"<a class=\"ds-ink\" href=\"https://github.com/mizuharaa/nightshift\">Get the source</a>",
+      "css":".ds-ink{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:13px 20px;border-radius:6px;background:var(--night,#171a17);color:var(--white,#f0f1e9);font:600 14px 'DM Sans',sans-serif;white-space:nowrap;text-decoration:none}.ds-ink:hover{text-decoration:none}.ds-ink:focus-visible{outline:3px solid var(--ink,#222a20);outline-offset:5px}"
+    },
+    {
+      "name":"Navigation","kind":"nav","refersTo":"navigation","description":"Text navigation with one persistent primary action.",
+      "html":"<nav class=\"ds-nav\" aria-label=\"Example navigation\"><a href=\"#how\">The routine</a><a href=\"#memory\">The memory</a><a class=\"ds-nav-action\" href=\"#start\">Get started</a></nav>",
+      "css":".ds-nav{display:flex;align-items:center;gap:38px;min-height:112px;background:var(--night,#171a17);font:400 15px 'DM Sans',sans-serif}.ds-nav a{color:var(--white,#f0f1e9);text-decoration:none;text-underline-offset:5px}.ds-nav .ds-nav-action{color:var(--lime,#e1eba0);white-space:nowrap}.ds-nav a:hover{text-decoration:underline}.ds-nav a:focus-visible{outline:3px solid var(--peach,#edaa84);outline-offset:5px}@media(max-width:760px){.ds-nav{min-height:85px}.ds-nav a:not(.ds-nav-action){display:none}.ds-nav .ds-nav-action{font-size:13px}}"
+    },
+    {
+      "name":"Knowledge node","kind":"button","refersTo":"graph-node","description":"Local graph text node; selection changes its fill and text.",
+      "html":"<button class=\"ds-node\" aria-pressed=\"false\">Keyboard navigation</button>",
+      "css":".ds-node{padding:8px 12px;min-height:42px;max-width:150px;text-align:left;background:var(--panel,#222720);color:var(--white,#f0f1e9);border:1px solid var(--line,#424b3d);border-radius:5px;font:400 13px 'DM Sans',sans-serif;cursor:pointer}.ds-node[aria-pressed=true]{background:var(--lime,#e1eba0);border-color:var(--lime,#e1eba0);color:var(--night,#171a17)}.ds-node:hover{filter:brightness(1.09)}.ds-node:focus-visible{outline:3px solid var(--peach,#edaa84);outline-offset:5px}"
+    },
+    {
+      "name":"Selected knowledge node","kind":"button","refersTo":"graph-node-active","description":"Selected repository, task or lesson.",
+      "html":"<button class=\"ds-selected-node\" aria-pressed=\"true\">atlas</button>",
+      "css":".ds-selected-node{padding:8px 12px;min-height:42px;max-width:150px;text-align:left;background:var(--lime,#e1eba0);color:var(--night,#171a17);border:1px solid var(--lime,#e1eba0);border-radius:5px;font:600 13px 'DM Sans',sans-serif;cursor:pointer}.ds-selected-node:hover{filter:brightness(1.09)}.ds-selected-node:focus-visible{outline:3px solid var(--peach,#edaa84);outline-offset:5px}"
+    },
+    {
+      "name":"Morning review","kind":"card","refersTo":"review-panel","description":"Bordered evidence container; sample results remain explicitly labeled.",
+      "html":"<section class=\"ds-review\"><h3>Morning review</h3><div class=\"ds-review-body\"><p class=\"ds-review-status\">Ready for review</p><p>Example evidence only. A real report contains the actual command, exit code, diff size, and remaining risks.</p></div></section>",
+      "css":".ds-review{border:1px solid var(--line,#424b3d);border-radius:var(--radius,14px);overflow:hidden;background:var(--night,#171a17);color:var(--white,#f0f1e9);font:400 15px/1.7 'DM Sans',sans-serif}.ds-review h3{margin:0;padding:22px 28px;border-bottom:1px solid var(--line,#424b3d);font:600 22px Bricolage,sans-serif;letter-spacing:-.035em}.ds-review-body{padding:35px 42px}.ds-review p{margin:0;color:var(--muted,#bac2b2)}.ds-review .ds-review-status{font-size:12px;color:var(--lime,#e1eba0);margin-bottom:16px}"
+    },
+    {
+      "name":"Dispatch station","kind":"custom","refersTo":"station-active","description":"Numbered stage with selected state and a descriptive label.",
+      "html":"<button class=\"ds-station\" aria-pressed=\"true\"><span class=\"ds-station-number\">1</span><strong>Find a thread</strong><span class=\"ds-station-copy\">Read the clues</span></button>",
+      "css":".ds-station{display:flex;align-items:center;flex-direction:column;padding:0 5px;border:0;background:var(--night,#171a17);color:var(--white,#f0f1e9);font-family:'DM Sans',sans-serif;cursor:pointer}.ds-station-number{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--lime,#e1eba0);border-radius:50%;background:var(--lime,#e1eba0);color:var(--night,#171a17);margin-bottom:20px;font-variant-numeric:tabular-nums}.ds-station strong{font-size:15px;font-weight:500;white-space:nowrap}.ds-station-copy{font-size:12px;color:var(--muted,#bac2b2);margin-top:6px}.ds-station:hover{filter:brightness(1.09)}.ds-station:focus-visible{outline:3px solid var(--peach,#edaa84);outline-offset:5px}"
+    }
+  ],
+  "narrative": {
+    "northStar":"A night dispatch board",
+    "overview":"Dark olive surfaces, pale chartreuse signals and apricot dawn make technical work feel calm and legible. Routes and linked nodes explain the workflow; typography carries the personality. This records the built static website, not an operating agent dashboard.",
+    "keyCharacteristics":["Wide, ruled sections with restrained rounding.","Local SVG diagrams and inspectable sample outcomes.","Clear separation between an example and actual execution."],
+    "rules":[{"name":"The State Has Words Rule","body":"Pair state color with a readable label; ready, blocked and proposed must remain distinguishable without color.","section":"colors"}],
+    "dos":["Do label sample runs and sample evidence explicitly.","Do preserve visible focus and reduced-motion behavior.","Do place node type below the node heading.","Do use routes and connections to explain actual relationships."],
+    "donts":["Don't present the browser example as a running agent or a measured result.","Don't replace SVG or CSS icons with decorative text glyphs.","Don't turn every section into a rounded card."]
+  }
+}
