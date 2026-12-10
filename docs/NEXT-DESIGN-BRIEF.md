@@ -115,3 +115,35 @@ budget, and the app must not invent remaining provider allowance.
 Confirm the white demo-led website with dark folder feature sections, plus the
 Windows-first three-view desktop companion. This brief does not authorize or claim
 completed Electron code, a new design deployment or a running overnight session.
+
+## Visual review screen and reference evidence
+
+The brief now has an HTML review artifact in `design/visual-brief.html`. The
+Impeccable decision board presents two compositions of the same pinned references:
+the working preview first, or the dark folder workflow first. Expand either card
+to inspect the complete page and try its controls. These remain unapproved concept
+screens; they do not replace the deployed website or connect to the local runner.
+
+The source page includes the review protocol, source links and frontend/backend
+boundaries. `design/check-brief.cjs` creates self-contained versions under the
+ignored `.impeccable/mocks/decision/` directory and checks both compositions at
+390px and 1440px. Run it with an installed Playwright module; set
+`PLAYWRIGHT_MODULE` to its path when it is outside this checkout. No new package
+was added for this prototype.
+
+Mobbin MCP was used on December 9, 2026. Retrieved previews were inspected:
+
+- [Graphical installation section](https://mobbin.com/sites/sections/1ac17256-7c1f-48f2-a732-7c9a6a5ba395): white space, centered heading and a large terminal installation panel.
+- [AgentMail feature section](https://mobbin.com/sites/sections/16e1199d-34c4-4df9-8e95-f4c86290ce7d): charcoal surface, broad product scene and compact supporting descriptions.
+- [AgentMail opening](https://mobbin.com/sites/sections/efe8b8a4-f40f-42bf-a2e5-31a6b50d22b6): prominent orange object against dark connection graphics.
+
+The search did not retrieve the exact Graphical hero or AgentMail folder panel in
+the inspected results. The user's supplied screenshots remain the authority for
+those compositions. Static reference images do not prove their motion behavior.
+
+The anti-template review protocol is explicit: compare against the actual
+references; show useful product scenes rather than decorative metrics; label
+sample outcomes; preserve readable type and spacing; verify keyboard focus,
+contrast, narrow layouts, motion pause and reduced motion; obtain a fresh visual
+review of the rendered artifact. The automatic detector checks only a subset of
+this and is not a design-quality certification.

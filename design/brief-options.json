@@ -1,0 +1,38 @@
+{
+  "title": "Nightshift · visual brief",
+  "question": "Your Graphical + AgentMail references are pinned. Choose the opening composition; both carry the dark folder features, real install flow and focused desktop companion. Expand a preview to try it.",
+  "options": [
+    {
+      "id": "demo-first",
+      "kind": "grounded",
+      "label": "The working preview",
+      "kicker": "GRAPHICAL → NIGHTSHIFT",
+      "thesis": "A white, spacious opening with a large Tonight / Running / Morning demo, followed by dark folder features.",
+      "palette": ["#ffffff", "#161616", "#ededed", "#3453ed", "#ff7008"],
+      "materials": ["white product canvas", "layered app windows", "quiet moving connections"],
+      "viewport": "Compact navigation; centered headline; a broad desktop preview with a queue and shift controls.",
+      "risk": "The preview must remain legible at laptop width; decorative UI or tiny fake text would fail the reference.",
+      "html": ".impeccable/mocks/decision/demo-first.html",
+      "htmlFrame": "1440x1000",
+      "comp": ".impeccable/mocks/decision/demo-first.png"
+    },
+    {
+      "id": "folders-first",
+      "kind": "grounded",
+      "label": "The night desk",
+      "kicker": "AGENTMAIL → NIGHTSHIFT",
+      "thesis": "Open on charcoal with a folder-led live example, then transition to Graphical's white desktop and installation sections.",
+      "palette": ["#141313", "#242323", "#ffffff", "#3453ed", "#ff7008"],
+      "materials": ["stacked working panels", "blue task folders", "moving branch connections"],
+      "viewport": "Left-aligned offer above a three-folder selector and a large task / branch / review scene.",
+      "risk": "Dark surfaces need strong text contrast; motion must stay behind the reading area.",
+      "html": ".impeccable/mocks/decision/folders-first.html",
+      "htmlFrame": "1440x1000",
+      "comp": ".impeccable/mocks/decision/folders-first.png"
+    }
+  ],
+  "buildPath": {"value": "code", "toggle": true},
+  "steer": true,
+  "reroll": false,
+  "canon": false
+}
