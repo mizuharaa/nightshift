@@ -8,7 +8,7 @@ import sqlite3
 import subprocess
 
 from .project import add_task, command, export_vault, graph, load_config, scan, task_id
-from .proposals import propose
+from .proposals import morning, propose
 from .runner import learn_merged, report, run
 from .store import connect, json_write, now, runner_lock, tasks
 
@@ -31,6 +31,8 @@ def parser():
     sub.add_parser("scan", help="find proposed tasks in allowlisted repositories")
     sub.add_parser("propose", help="print JSON suggestions from git history and linked local notes; never queues work")
     sub.add_parser("queue", help="show tasks and approval status")
+    sub.add_parser("morning", help="refresh one suggestion per repo and export morning.json")
+    sub.add_parser("pick", help="propose one current morning suggestion without approving it").add_argument("id")
     add = sub.add_parser("add", help="add your own project idea or bug fix")
     add.add_argument("repo")
     add.add_argument("title")
@@ -109,7 +111,20 @@ def main(argv=None):
                 print("Saved human feedback. The runner includes the latest 30 lessons as advisory context.")
                 return 0
             config = load_config(args.config)
-            if args.action == "learn":
+            if args.action in ("morning", "pick"):
+                plan = morning(config, state, tasks(db))
+                if args.action == "pick":
+                    item = next((x for x in plan["choices"] if x["id"] == args.id), None)
+                    if not item or item["queued"] or not add_task(db, item):
+                        raise ValueError("Already queued or stale. Run morning again.")
+                    print(f"Proposed {args.id}. Review before approval.")
+                else:
+                    plan["counts"] = report(db, state)["counts"]
+                    json_write(state / "morning.json", plan)
+                    for item in plan["choices"]:
+                        print(item["repo"], item["id"], item["goal"], "(already queued)" if item["queued"] else "")
+                    print(state / "morning.json")
+            elif args.action == "learn":
                 print(f"Recorded {learn_merged(config, db)} observed merged changes.")
             elif args.action == "scan":
                 print(f"Added {scan(config, db, state)} proposed tasks. Review them with `nightshift queue`.")

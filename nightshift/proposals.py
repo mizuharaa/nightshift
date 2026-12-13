@@ -69,3 +69,30 @@ def propose(config):
                                       "check": repo.get("check", [])})
                     seen_goals.add(goal)
     return validate_proposals({"version": 1, "proposals": proposals})
+
+
+def morning(config, state, queued):
+    """One choice per configured repository, without queue writes."""
+    import json
+    from .store import now
+    suggestions = propose(config)["proposals"]
+    choices = []
+    for repo in config["repos"]:
+        name = repo["name"]
+        path = state / "briefs" / (name + ".md")
+        brief = safe_text(state, "briefs/" + path.name) if path.exists() else ""
+        if brief is None or len(brief) > 4000 or "\0" in brief:
+            raise ValueError(f"Use a local UTF-8 brief of at most 4000 characters for {name}.")
+        head = git(repo["path"], "log", "-1", "--format=%H %s", "refs/heads/" + repo["base"], "--").stdout.strip()
+        sha, _, summary = head.partition(" ")
+        goals = [(m.strip(), path.name) for m in re.findall(r"(?m)^\s*[-*] \[ \] ([^\n]+)", brief) if m.strip()]
+        if not goals:
+            goals = [(p["goal"], p["evidence"]) for p in suggestions if p["repo"] == name]
+            goals.append((f"Review {sha[:8]} for a missing regression test. Add one only if needed.", "git:" + sha))
+        existing = {t["goal"] for t in queued if t["repo"] == name}
+        goal, source = next(((g, s) for g, s in goals if g not in existing), goals[0])
+        check = repo.get("check", [])
+        choices.append(dict(repo=name, goal=goal, title=goal[:100], evidence=source, brief=brief,
+                            latest=head[:180], check=check, queued=goal in existing,
+                            id=task_id(name, goal, json.dumps([sha, source, check, brief]))))
+    return {"generated": now(), "choices": choices}

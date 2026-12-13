@@ -18,6 +18,25 @@ from nightshift.store import connect, runner_lock, tasks
 
 
 class NightshiftTest(unittest.TestCase):
+    def test_morning_needs_a_current_pick_and_separate_approval(self):
+        args = ["--config", str(self.config_path), "--state", str(self.state)]
+        path = self.state / "briefs" / "fixture.md"
+        path.parent.mkdir()
+        path.write_text("Avoid UI changes\n- [x] Done\n- [ ] Add a regression check", encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(main(args + ["morning"]), 0)
+            plan = json.loads((self.state / "morning.json").read_text(encoding="utf-8"))
+            choice, = plan["choices"]
+            self.assertEqual(choice["goal"], "Add a regression check")
+            self.assertFalse(tasks(self.db))
+            path.write_text("Changed scope", encoding="utf-8")
+            self.assertEqual(main(args + ["pick", choice["id"]]), 1)
+            path.write_text(choice["brief"], encoding="utf-8")
+            self.assertEqual(main(args + ["pick", choice["id"]]), 0)
+            self.assertEqual(main(args + ["pick", choice["id"]]), 1)
+            self.assertEqual(tasks(self.db)[0]["status"], "proposed")
+            self.assertEqual(self.db.execute("SELECT instructions FROM task_briefs").fetchone()[0], choice["brief"])
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="nightshift-test-")
         self.root = Path(self.temp.name).resolve()

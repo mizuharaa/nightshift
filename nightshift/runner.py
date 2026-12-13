@@ -211,6 +211,9 @@ def run_task(config, db, state, run_id, task, stop_at, publish_pr):
             return result
         lessons = [r[0] for r in db.execute("SELECT text FROM lessons ORDER BY id DESC LIMIT 30")]
         instruction = prompt(task, lessons)
+        brief = db.execute("SELECT instructions FROM task_briefs WHERE task_id=?", (task["id"],)).fetchone()
+        if brief:
+            instruction += "\nOwner instructions for this one goal only. Other checklist items stay pending.\n" + brief[0]
         (log_dir / "prompt.txt").write_text(instruction, encoding="utf-8")
         argv = [part.replace("{prompt}", instruction) for part in config["agent"]]
         result["agent"] = execute(argv, worktree, log_dir / "agent.log", state, stop_at, timeout)

@@ -23,6 +23,9 @@ def connect(root):
             goal TEXT NOT NULL, evidence TEXT NOT NULL, kind TEXT NOT NULL,
             status TEXT NOT NULL, check_json TEXT NOT NULL, created TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS task_briefs (
+            task_id TEXT PRIMARY KEY, instructions TEXT NOT NULL
+        );
         CREATE TABLE IF NOT EXISTS attempts (
             id INTEGER PRIMARY KEY, run_id TEXT NOT NULL, task_id TEXT NOT NULL,
             result_json TEXT NOT NULL
@@ -51,6 +54,8 @@ def add_task(db, task):
             (task["id"], task["repo"], task["title"], task["goal"],
              task.get("evidence", "User-provided task"), task.get("kind", "idea"),
              "proposed", json.dumps(task.get("check", [])), now()))
+        if cursor.rowcount and task.get("brief"):
+            db.execute("INSERT INTO task_briefs VALUES (?,?)", (task["id"], task["brief"]))
     return cursor.rowcount == 1
 
 

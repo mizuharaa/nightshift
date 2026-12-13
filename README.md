@@ -225,3 +225,18 @@ Linux on Python 3.11/3.13; a configured CI matrix is not a claim those jobs ran.
 Keep changes focused and include a failing-before/passing-after check. For a new
 provider, add an argv template and documented permission behavior before adding
 integration complexity. MIT licensed.
+## Morning brief
+
+Run `python -m nightshift morning` after configuring repositories. It reads local base branches, summarizes the last run and writes private `.nightshift/morning.json`. Open that file in the website's morning preview or use the printed IDs. For private repos you can open `site/index.html` offline.
+
+Write optional owner instructions in `.nightshift/briefs/REPO_NAME.md` (UTF-8, up to 4,000 characters). Keep credentials out. Example:
+
+```md
+# Target
+Keyboard access in the search dialog. Leave billing alone.
+- [ ] Return focus to the trigger when the dialog closes
+- [ ] Add a keyboard regression test
+```
+
+Unchecked bullets come first, followed by explicit commit follow-ups when there is no open checklist, then a review of the latest commit. Run `python -m nightshift pick ID` to propose a current choice. It snapshots the instructions for that task's agent prompt. Changes to the brief or base invalidate old picks. Approval and execution remain separate. Instructions guide the model and cannot grant additional permissions.
+
