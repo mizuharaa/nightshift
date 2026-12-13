@@ -22,13 +22,13 @@
     get('task-note').textContent=item.evidence
     get('last-run').textContent=demo?['Ready for review · Search shortcuts','Blocked · Import test failed','Ready for review · Local cache'][sample.indexOf(item)]:
       (Array.isArray(item.outcomes)?item.outcomes.filter(x=>typeof x==='string').join(' · '):'')||'No recorded task in the last run'
-    get('last-change').textContent=item.latest
+    get('last-change').textContent=item.latest.replace(/^([a-f0-9]{8})[a-f0-9]{32} /,'$1 · ')
     get('task-check').textContent=item.check.join(' ')||'Choose a check before approval'
     get('owner-text').value=item.brief
     get('brief-path').textContent='.nightshift/briefs/'+item.repo+'.md'
     get('pick').disabled=!!item.queued||!!item.dirty
     get('pick').textContent=item.queued?'Already queued':item.picked?'Undo selection':'Choose task'
-    get('task-action').textContent=item.dirty?'Save the Markdown file and rerun morning.':item.picked?(demo?'Selected in this example. No agent runs.':'python -m nightshift pick '+item.id):''
+    get('task-action').textContent=item.dirty?'Save the Markdown file and rerun morning.':item.picked?(demo?'Selected in this example. No agent runs.':'Keep your config and state flags. Replace morning with pick '+item.id+' in your last command.'):''
   }
   get('pick').onclick=()=>{current.picked=!current.picked;render(current)}
   get('owner-text').oninput=e=>{

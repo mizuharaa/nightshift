@@ -30,7 +30,7 @@ const path = require('node:path');
   await page.locator('#repo-list button').filter({hasText:'demo'}).waitFor();
   assert.equal(await page.locator('#task-name b').count(),0);
   await page.locator('#pick').click();
-  assert.match(await page.locator('#task-action').textContent(),/pick abcd12345678/);
+  assert.match(await page.locator('#task-action').textContent(),/Replace morning with pick abcd12345678/);
   await page.locator('.desk summary').click();
   await page.locator('#owner-text').fill('Changed instruction');
   assert(await page.locator('#pick').isDisabled());
