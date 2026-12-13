@@ -1,0 +1,63 @@
+/* A daylight review above the overnight walkthrough. */
+.masthead.wrap,.dawn{background:white;color:#18181a;color-scheme:light}
+.masthead.wrap{width:100%;height:84px;max-width:none;padding:0 6%;border:0}
+.masthead .wordmark svg{background:#16161a;border-radius:9px}
+.masthead .version{display:none}
+.masthead nav a{color:#1a1b1e}
+.masthead nav .nav-action{background:#19191b;color:white;border-radius:30px;padding:10px 18px}
+.dawn{text-align:center;padding:60px 5% 52px}
+.dawn h1{font:600 clamp(52px,6.3vw,98px)/1.02 Bricolage,sans-serif;letter-spacing:-.06em;margin:0}
+.sun{display:inline-block;width:1em;height:.78em;position:relative;vertical-align:-.015em;overflow:hidden;transform:rotate(-8deg)}
+.sun:before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from -4deg at 50% 86%,#ff6514 0 7deg,transparent 7deg 20deg);clip-path:ellipse(50% 86% at 50% 86%)}
+.sun:after{content:"";position:absolute;inset:33% 13% 0;background:repeating-linear-gradient(#ff6616 0 74%,white 74% 84%,#ff6616 84% 93%,white 93%);border-radius:100% 100% 0 0;box-shadow:0 0 0 .055em white}
+.dawn>p{font-size:clamp(17px,1.5vw,22px);line-height:1.45;color:#55555a;margin:22px auto 44px}
+.desk{max-width:1030px;margin:auto;text-align:left;background:#f2f2f4;border:1px solid #dddde1;border-radius:26px;padding:0 12px 12px;box-shadow:0 18px 50px #1717200d;overflow-wrap:anywhere}
+.desk-bar,.action-row,.desk button{display:flex;align-items:center;gap:14px}
+.desk-bar{padding:16px 18px;font-size:14px}
+.desk-bar span,.desk dt,.desk b{color:#62626b}
+.desk-bar label{margin-left:auto;cursor:pointer;position:relative}
+.desk-bar input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.desk :focus-visible,.desk-bar label:focus-within,.masthead a:focus-visible{outline:3px solid #435bee;outline-offset:3px}
+.desk-body{display:grid;grid-template-columns:24% minmax(0,1fr)}
+.desk aside{padding:24px 15px 12px 3px;min-width:0}
+.desk b{font-size:14px;font-weight:500}
+.desk aside b{padding-left:14px}
+#repo-list{margin-top:12px;max-height:338px;overflow:auto}
+.desk button,.desk summary{cursor:pointer;border:0;padding:12px 15px;font:500 16px 'DM Sans',sans-serif;border-radius:11px;background:none;color:inherit}
+#repo-list button{width:100%;margin-bottom:4px;text-align:left}
+#repo-list button:hover,.desk summary:hover{background:#e5e6eb}
+#repo-list button[aria-pressed=true]{background:white;box-shadow:0 2px 4px #0001}
+#repo-list i{display:block;flex:none;width:27px;height:22px;clip-path:polygon(0 0,39% 0,52% 13%,100% 13%,100% 100%,0 100%);border-radius:4px;box-shadow:inset 0 6px #0002}
+.desk article{background:white;border-radius:17px;padding:clamp(24px,3.5vw,46px)}
+.desk article b{color:#3749c7}
+.desk h2{font:600 clamp(27px,2.65vw,40px)/1.08 Bricolage,sans-serif;letter-spacing:-.04em;margin:12px 0}
+.desk p{color:#54545b;line-height:1.45;margin:0}
+.desk dl{margin:26px 0;font-size:15px}
+.desk dl div{display:grid;grid-template-columns:110px 1fr;padding:10px 0;border-top:1px solid #e7e7eb}
+.desk dd{margin:0}
+.desk #pick,.desk #save-brief{background:#3045d4;color:white;white-space:nowrap}
+.desk button:disabled{opacity:.6;cursor:default}
+.action-row{flex-wrap:wrap}
+.desk details[open]{width:100%}
+.desk summary{padding-left:8px}
+.desk textarea{display:block;width:100%;margin:10px 0;padding:14px;font:15px/1.5 monospace}
+.desk output{display:block;margin-top:10px}
+.dawn p.under{font-size:14px;margin:26px auto 0}
+.opening-copy h2 span{color:var(--lime)}
+@media(max-width:700px){
+.masthead.wrap{height:66px}.masthead nav a:not(.nav-action){display:none}
+.dawn{padding:32px 4%}.dawn>p{margin:18px auto 26px}.dawn br{display:none}
+.desk{padding:0 6px 6px;border-radius:18px}.desk-bar{font-size:13px;gap:8px;padding:14px 8px}.desk-bar strong,.desk aside b{display:none}
+.desk-body{display:block}.desk aside{padding:0}#repo-list{margin:0 0 6px;display:flex;gap:6px;padding:6px;overflow:auto}
+#repo-list button{width:auto;padding:9px;gap:6px;font-size:14px;white-space:nowrap}
+.desk article{padding:21px 16px}.desk dl div{grid-template-columns:90px 1fr}.desk dl{font-size:14px}.action-row{gap:6px}
+.desk button,.desk summary{font-size:14px;padding:11px}
+}
+
+.desk details{padding:0;border:0}
+.desk summary{padding-right:24px}
+.desk summary:before,.desk summary:after{background:#3648bf;top:50%;right:7px}
+.desk dd,.desk article{min-width:0}
+#task-action:empty{display:none}
+.desk summary:hover,.desk #pick:hover,.desk #save-brief:hover{box-shadow:inset 0 0 0 1px #3c4fee}
+.desk article button:focus-visible{outline-color:#171717}

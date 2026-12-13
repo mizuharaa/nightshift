@@ -5,16 +5,38 @@
   <meta name="description" content="Give your coding agent the night shift. A local, open-source runner for selected repos, checked changes, linked notes, and a morning review queue.">
   <meta name="theme-color" content="#171a17"><title>Nightshift — Log off. Keep going.</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
-</head>
+<link rel="stylesheet" href="brief.css"><script defer src="brief.js"></script></head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="masthead wrap">
   <a class="wordmark" href="#" aria-label="Nightshift home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M24 23A12 12 0 0 1 10 5a12 12 0 1 0 14 18Z"/><circle cx="24" cy="8" r="3"/></svg>nightshift<span class="version">preview</span></a>
-  <nav aria-label="Main"><a href="#how">The routine</a><a href="#memory">The memory</a><a href="#start" class="nav-action">Get started </a></nav>
+  <nav aria-label="Main"><a href="#demo">How it works</a><a href="https://github.com/mizuharaa/nightshift">GitHub ↗</a><a href="#start" class="nav-action">Get started </a></nav>
 </header>
 <main id="main">
-  <section class="opening wrap" aria-labelledby="headline">
-    <div class="opening-copy"><h1 id="headline">You log off. <br><span>Ideas clock in.</span></h1><div class="intro"><p>Give your coding agent the night shift. <br>Wake up to checked changes, useful ideas, <br>and the final say.</p><a class="text-link" href="https://github.com/mizuharaa/nightshift">Meet the open-source runner </a></div></div>
+  <section class="dawn" aria-labelledby="headline">
+    <h1 id="headline">Your morning <span class="sun" aria-hidden="true"></span> brief.</h1>
+    <p>See what changed overnight. Pick one task per repo<br> and tell your agent where to stop.</p>
+    <div class="desk">
+      <div class="desk-bar"><strong>Nightshift</strong><span id="plan-mode" role="status">Example brief</span><label>Open morning.json<input type="file" id="plan-file" accept=".json"></label></div>
+      <div class="desk-body">
+        <aside><b>Repositories</b><div id="repo-list"></div></aside>
+        <article>
+          <b>Suggested next task</b>
+          <h2 id="task-name"></h2><p id="task-note"></p>
+          <dl><div><dt>Last run</dt><dd id="last-run"></dd></div><div><dt>Last change</dt><dd id="last-change"></dd></div><div><dt>Check</dt><dd><code id="task-check"></code></dd></div></dl>
+          <div class="action-row"><button id="pick">Choose task</button>
+          <details><summary>Agent instructions</summary>
+            <label for="owner-text" id="brief-path"></label>
+            <textarea id="owner-text" maxlength="4000" rows="6"></textarea>
+            <button id="save-brief">Download Markdown</button>
+          </details></div><output id="task-action" aria-live="polite"></output>
+        </article>
+      </div>
+    </div>
+    <p class="under">Generate your own with <code>python -m nightshift morning</code>. Files stay in this tab.</p>
+  </section>
+  <section class="opening wrap" aria-label="Overnight workflow">
+    <div class="opening-copy"><h2>You log off. <br><span>Ideas clock in.</span></h2><div class="intro"><p>Give your coding agent the night shift. <br>Wake up to checked changes, useful ideas, <br>and the final say.</p><a class="text-link" href="https://github.com/mizuharaa/nightshift">Meet the open-source runner </a></div></div>
     <div class="shift" id="demo">
       <div class="shift-top"><p><span class="signal"></span><span id="shift-state">A little progress, after hours.</span></p><span class="sample">Interactive example · no agent runs here</span></div>
       <button class="button yellow" id="play-demo"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6Z"/></svg><span>Play the night</span></button>
