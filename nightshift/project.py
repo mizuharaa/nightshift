@@ -84,6 +84,23 @@ def safe_text(root, relative):
         return None
 
 
+def followups(text, relative):
+    handoff = "handoff" in relative.lower()
+    open_section = False
+    for number, line in enumerate(text.splitlines(), 1):
+        if handoff and line.startswith("#"):
+            open_section = bool(re.search(r"next|unfinished|open work|remaining", line, re.I))
+        prefix = r"^\s*(?:#+|//|/\*+|\*|<!--)\s*"
+        if Path(relative).suffix in {".md", ".txt"}:
+            prefix = r"^\s*(?:(?:#+|//|/\*+|\*|<!--)\s*|[-*]\s+)?"
+        match = re.match(prefix + r"(?:TODO|FIXME)(?:\([^)]*\))?[: ]+(.{5,240})", line)
+        goal = match.group(1).strip() if match else ""
+        if not goal and handoff and open_section and re.match(r"\s*[-*] ", line):
+            goal = line.strip()[2:242]
+        if goal:
+            yield number, goal
+
+
 def scan(config, db, state):
     added = 0
     repositories = []
@@ -112,18 +129,8 @@ def scan(config, db, state):
             if text is None:
                 continue
             handoff = "handoff" in relative.lower()
-            open_section = False
-            for number, line in enumerate(text.splitlines(), 1):
-                if handoff and line.startswith("#"):
-                    open_section = bool(re.search(r"next|unfinished|open work|remaining", line, re.I))
-                prefix = r"^\s*(?:#+|//|/\*+|\*|<!--)\s*"
-                if Path(relative).suffix in {".md", ".txt"}:
-                    prefix = r"^\s*(?:(?:#+|//|/\*+|\*|<!--)\s*|[-*]\s+)?"
-                match = re.match(prefix + r"(?:TODO|FIXME)(?:\([^)]*\))?[: ]+(.{5,240})", line)
-                goal = match.group(1).strip() if match else ""
-                if not goal and handoff and open_section and re.match(r"\s*[-*] ", line):
-                    goal = line.strip()[2:242]
-                if not goal or found >= 50:
+            for number, goal in followups(text, relative):
+                if found >= 50:
                     continue
                 task = {"id": task_id(repo["name"], goal, relative), "repo": repo["name"],
                         "title": goal[:100], "goal": goal, "evidence": f"{relative}:{number}",

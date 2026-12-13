@@ -113,6 +113,26 @@ command limited to fifteen minutes. Set a smaller cap when usage is tight.
 
 ## Add an idea and publish a draft
 
+`python -m nightshift propose` prints a versioned JSON document without writing
+state, queueing work, invoking an agent or running checks. It reads the latest 20
+commits on each configured base branch for explicit TODO/FIXME follow-ups and
+local Markdown links or `[[wiki links]]` to tracked notes. Links are repo-relative;
+wiki links may omit `.md`. Notes use their current working-copy contents and may
+also contain open handoff sections. Evidence identifies the linking commit and
+message line or current note path and line. Review it: old follow-ups may be stale.
+
+The version 1 output is `{"version": 1, "proposals": [...]}`. Each proposal has
+`id`, `repo`, `title`, `goal`, `evidence` (strings), `kind: "idea"`,
+`status: "proposed"`, and `check` (an argv array, empty when not configured).
+The output is validated before printing. No results means an empty array.
+Only one link hop and 20 notes are considered per repo, within the existing
+1,500 tracked-path, 128 KB text and 50-candidate bounds. External, untracked,
+escaping and sensitive note paths are skipped. This is explicit evidence
+extraction, not model-generated bug detection or recursive vault discovery.
+
+Review the JSON, then use `add` and `approve` below for a chosen goal. `propose`
+does not feed `run --discover`; existing TODO/handoff scanning remains separate.
+
 ```sh
 python -m nightshift add my-app "Handle empty search" --goal "Return an empty list when the search input is blank; preserve existing search behavior."
 python -m nightshift approve TASK_ID

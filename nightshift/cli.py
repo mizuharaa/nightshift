@@ -8,6 +8,7 @@ import sqlite3
 import subprocess
 
 from .project import add_task, command, export_vault, graph, load_config, scan, task_id
+from .proposals import propose
 from .runner import learn_merged, report, run
 from .store import connect, json_write, now, runner_lock, tasks
 
@@ -28,6 +29,7 @@ def parser():
     init = sub.add_parser("init", help="write an empty allowlist config; never overwrites")
     init.add_argument("--agent", choices=("codex", "claude"), default="codex")
     sub.add_parser("scan", help="find proposed tasks in allowlisted repositories")
+    sub.add_parser("propose", help="print JSON suggestions from git history and linked local notes; never queues work")
     sub.add_parser("queue", help="show tasks and approval status")
     add = sub.add_parser("add", help="add your own project idea or bug fix")
     add.add_argument("repo")
@@ -70,6 +72,9 @@ def main(argv=None):
             with config_path.open("x", encoding="utf-8") as destination:
                 destination.write(json.dumps(config, indent=2) + "\n")
             print(f"Created {config_path}. Add only repositories and checks you trust before running.")
+            return 0
+        if args.action == "propose":
+            print(json.dumps(propose(load_config(args.config)), indent=2, ensure_ascii=False))
             return 0
         with closing(connect(state)) as db:
             if args.action == "stop":

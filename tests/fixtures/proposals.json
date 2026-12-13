@@ -1,0 +1,12 @@
+{
+  "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "message": "Improve loading\n\nTODO: handle empty responses\nSee [handoff](docs/handoff.md#Remaining) and [[docs/design|Design]].\n[again](docs/handoff.md) [missing](missing.md) [external](https://example.invalid/note.md) [escape](../outside.md) [private](secrets.md) [untracked](untracked.md)\n",
+  "notes": {
+    "docs/handoff.md": "# Remaining\n- preserve retry state\n# Completed\n- shipped loading state\n",
+    "docs/design.md": "# Design\nFIXME: handle empty responses\nTODO: test cancellation timing\n[No recursion](nested.md)\n",
+    "secrets.md": "TODO: private material must not appear\n",
+    "nested.md": "TODO: recursive traversal must not happen\n",
+    "untracked.md": "TODO: untracked content must not appear\n"
+  },
+  "goals": ["handle empty responses", "preserve retry state", "test cancellation timing"]
+}
