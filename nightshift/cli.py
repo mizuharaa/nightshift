@@ -119,7 +119,11 @@ def main(argv=None):
                         raise ValueError("Already queued or stale. Run morning again.")
                     print(f"Proposed {args.id}. Review before approval.")
                 else:
-                    plan["counts"] = report(db, state)["counts"]
+                    summary = report(db, state)
+                    plan["counts"] = summary["counts"]
+                    for item in plan["choices"]:
+                        item["outcomes"] = [f"{r['status']} · {r['title']}" for r in summary["tasks"]
+                                            if r["repo"] == item["repo"]]
                     json_write(state / "morning.json", plan)
                     for item in plan["choices"]:
                         print(item["repo"], item["id"], item["goal"], "(already queued)" if item["queued"] else "")

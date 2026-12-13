@@ -27,6 +27,7 @@ class NightshiftTest(unittest.TestCase):
             self.assertEqual(main(args + ["morning"]), 0)
             plan = json.loads((self.state / "morning.json").read_text(encoding="utf-8"))
             choice, = plan["choices"]
+            self.assertEqual(choice["outcomes"], [])
             self.assertEqual(choice["goal"], "Add a regression check")
             self.assertFalse(tasks(self.db))
             path.write_text("Changed scope", encoding="utf-8")
