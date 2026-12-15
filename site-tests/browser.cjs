@@ -37,18 +37,23 @@ const path = require('node:path');
   await page.click('#save-shift');
   assert.deepEqual(JSON.parse(fs.readFileSync(await (await download).path(),'utf8')),{tasks:['123456789abc'],until:'07:00',max_prs:0});
   await page.getByRole('button',{name:'Morning brief'}).click();
+  await page.click('#last-run summary')
+  assert.match(await page.innerText('#last-run code'),/tests\/search.test.ts/)
   await page.locator('#repo-list').getByRole('button',{name:'relay',exact:true}).click();
   assert.match(await page.locator('#last-run').textContent(),/Blocked/);
   assert.match(await page.locator('#task-name').textContent(),/duplicate/);
   await page.locator('#pick').click();
   assert.match(await page.locator('#task-action').textContent(),/example/);
-  const plan={choices:[{repo:'demo',id:'abcd12345678',goal:'<b>Text only</b>',evidence:'demo.md',brief:'Instructions',latest:'fix',check:[]}]};
+  const plan={choices:[{repo:'demo',id:'abcd12345678',goal:'<b>Text only</b>',evidence:'demo.md',brief:'Instructions',latest:'fix',check:[],reviews:[{title:'Patch',branch:'nightshift/demo',commit:'deadbeef',files:['<b>safe.txt</b>']}]}]};
   await page.locator('#plan-file').setInputFiles({name:'morning.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(plan))});
   await page.locator('#repo-list button').filter({hasText:'demo'}).waitFor();
   assert.equal(await page.locator('#task-name b').count(),0);
   await page.locator('#pick').click();
   assert.match(await page.locator('#task-action').textContent(),/Replace morning with pick abcd12345678/);
-  await page.locator('.desk summary').click();
+  await page.click('#last-run summary')
+  assert.equal(await page.locator('#last-run b').count(),0)
+  assert.match(await page.innerText('#last-run code'),/git show deadbeef/)
+  await page.locator('.desk summary').last().click();
   await page.locator('#owner-text').fill('Changed instruction');
   assert(await page.locator('#pick').isDisabled());
   await page.locator('[data-step="1"]').click();assert.match(await page.locator('#step-tag').textContent(),/place to work/);

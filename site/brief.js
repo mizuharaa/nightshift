@@ -5,6 +5,8 @@
     ['relay','Check duplicate job links','Two URLs can point to the same application.','Import roles from company boards','Keep existing applications in the ledger.'],
     ['fieldnotes','Test offline reading','Opening a saved note without a connection needs a regression test.','Cache notes for offline use','Avoid changes to sync.']
   ].map(([repo,goal,evidence,latest,note])=>({repo,goal,evidence,latest,brief:'# Scope\n'+note+'\n\n- [ ] '+goal,check:['npm','test'],picked:false}))
+  sample[0].reviews=[{title:'Search shortcuts',branch:'nightshift/search-shortcuts',commit:'41f6cab4',files:['src/search.ts','tests/search.test.ts']}]
+  sample[2].reviews=[{title:'Local cache',branch:'nightshift/cache',commit:'b21d360a',files:['src/cache.ts']}]
   let choices=sample, current
   function render(item){
     current=item
@@ -22,6 +24,17 @@
     get('task-note').textContent=item.evidence
     get('last-run').textContent=demo?['Ready for review · Search shortcuts','Blocked · Import test failed','Ready for review · Local cache'][sample.indexOf(item)]:
       (Array.isArray(item.outcomes)?item.outcomes.filter(x=>typeof x==='string').join(' · '):'')||'No recorded task in the last run'
+    for(const review of Array.isArray(item.reviews)?item.reviews:[]){
+      if(typeof review?.branch!=='string'||typeof review.title!=='string'||
+        typeof review.commit!=='string'||!/^[a-f0-9]{7,64}$/.test(review.commit)||
+        !Array.isArray(review.files)||!review.files.every(path=>typeof path==='string'))continue
+      const details=document.createElement('details'), label=document.createElement('summary')
+      label.textContent=review.branch+' · '+review.files.length+(review.files.length===1?' file':' files')
+      const files=document.createElement('code')
+      files.textContent=[review.title,...review.files,'git show '+review.commit].join('\n')
+      details.append(label,files)
+      get('last-run').append(details)
+    }
     get('last-change').textContent=item.latest.replace(/^([a-f0-9]{8})[a-f0-9]{32} /,'$1 · ')
     get('task-check').textContent=item.check.join(' ')||'Choose a check before approval'
     get('owner-text').value=item.brief

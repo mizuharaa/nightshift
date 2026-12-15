@@ -262,7 +262,7 @@ Keep the dialog layout. Only change keyboard behavior.
 2. Open the file in Tonight. Select in execution order, choose a stop time and save shift.json. Filtering leaves earlier selections intact. Each checked item is one slice and uses one task slot. The saved count cannot exceed max_tasks. Stop time is the next occurrence of the selected local HH:MM.
 3. For each new suggestion run `python -m nightshift pick ID`. Inspect the proposal, instructions and check. Explicitly approve each wanted proposal with `python -m nightshift approve ID`. Already approved work needs no repeat approval. If a file changed, refresh before picking.
 4. Run `python -m nightshift run --plan PATH_TO_SHIFT_JSON` to execute only those approved IDs. Keep the same --config and --state before each subcommand. Omit --publish for local work. With --publish the draft PR budget counts attempts, including failed ones. A zero budget keeps every branch local.
-5. Run `python -m nightshift morning` and open morning.json in Morning brief. For check details use REVIEW.md. No merge happens automatically.
+5. Run `python -m nightshift morning` and open morning.json in Morning brief. Expand a branch under Last run to inspect changed paths and the commit. REVIEW.md also records paths and check results. No merge happens automatically.
 
 ### CLI and editor shortcuts
 
