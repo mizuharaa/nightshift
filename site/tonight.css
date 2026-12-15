@@ -1,0 +1,47 @@
+#tonight[hidden],#brief[hidden]{display:none}
+.dawn{padding-top:38px}
+.dawn h1{letter-spacing:-.04em}
+.dawn>p{margin:17px auto 25px}
+.moon{display:inline-block;width:.81em;height:.81em;background:#ff702e;border-radius:50%;position:relative;transform:rotate(-12deg);vertical-align:-.035em}
+.moon:before{content:"";position:absolute;width:90%;height:90%;border-radius:50%;background:white;left:28%;top:-16%}
+.moon:after{content:"";position:absolute;background:#4942ed;inset:1% -4% 51% 56%;clip-path:polygon(50% 0,61% 38%,100% 50%,61% 61%,50% 100%,38% 61%,0 50%,38% 38%)}
+.switch{display:inline-flex;background:#f0f0f2;border-radius:30px;padding:4px;margin-bottom:25px}
+.switch button,.source button{background:none;border:0;color:#52525c;font:500 15px 'DM Sans',sans-serif;padding:10px 20px;border-radius:26px}
+.switch [aria-pressed=true]{background:#17171a;color:white}
+.dawn :focus-visible,.open-work:focus-within{outline:3px solid #6860ff;outline-offset:2px}
+.planner{display:grid;grid-template-columns:minmax(0,1fr) 33%;gap:10px;background:#eeeef1;padding:10px;border-radius:24px;max-width:1060px;margin:auto;text-align:left;box-shadow:0 20px 54px #17172010}
+.jobs,.limits{min-width:0;border-radius:16px;padding:25px 28px;background:white}
+.jobs-top,.source,.limits label,.work{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.planner h2{font:600 28px/1.15 Bricolage,sans-serif;letter-spacing:-.03em;margin:0}
+.open-work{position:relative;font-size:14px;cursor:pointer;color:#3b3cd0}
+.open-work input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.filters{display:grid;grid-template-columns:1.38fr 1fr 1fr 1fr;gap:6px;margin:18px 0 12px}
+.filters>*{width:100%;min-width:0;border-radius:9px;border:1px solid #d9d9de;background:#fff;padding:10px 8px;color:#2a2a31;font:500 14px 'DM Sans',sans-serif}
+#work-list{max-height:300px;overflow:auto}
+.work{justify-content:flex-start;padding:15px 5px;border-bottom:1px solid #eeeef0;cursor:pointer;letter-spacing:-.01em;min-height:72px}
+.work input{accent-color:#4542de;width:19px;height:19px;flex:none;margin:0}
+.work span{min-width:0;flex:1;font:600 16px/1.3 'DM Sans',sans-serif;overflow-wrap:anywhere}
+.work small{display:block;color:#63636b;font:400 14px/1.45 'DM Sans',sans-serif;margin-top:4px}
+.work small:before{content:"";display:inline-block;width:12px;height:10px;margin-right:6px;background:var(--folder);clip-path:polygon(0 0,40% 0,55% 16%,100% 16%,100% 100%,0 100%);border-radius:2px}
+.work em{font:500 13px 'DM Sans',sans-serif;color:#555560}
+.work:hover{background:#f8f8fc}
+.source,.source button{font-size:14px;color:#606069;margin-top:12px}
+.source button{padding:8px 0;margin:0;text-decoration:underline;text-underline-offset:3px}
+.limits{background:#19192d;color:white;display:flex;flex-direction:column;color-scheme:dark}
+.sky svg{display:block;width:100%;max-height:98px}
+@media(prefers-reduced-motion:no-preference){.sky g{animation:twinkle 3s ease-in-out infinite alternate}}
+@keyframes twinkle{to{opacity:.35}}
+.limits h2{text-align:center;margin:-16px 0 18px;color:#fcf9ff}
+.limits label{font-size:15px;border-top:1px solid #383849;padding:9px 0}
+.limits input{background:#2e2e46;border:1px solid #494960;border-radius:8px;color:white;padding:7px 9px;font:500 15px 'DM Sans',sans-serif;width:74px;text-align:center}
+.limits input[type=time]{width:135px}
+.limits output{display:block;margin:auto 0 12px;padding-top:15px;font-size:14px;color:#d7d6ed;text-align:center}
+#save-shift{background:#d0ceff;border:0;border-radius:11px;padding:14px;color:#19192d;font-weight:650}
+#save-shift:disabled{opacity:.6;cursor:default}
+#recap{max-width:900px;text-align:left;margin:20px auto;padding:20px;background:#f3f3f6;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+#tonight .under,#brief .under{font-size:14px;line-height:1.55;color:#595960;margin:24px auto 0}
+@media(max-width:970px){.jobs,.limits{padding:20px 16px}.filters{grid-template-columns:1fr 1fr}.planner{grid-template-columns:minmax(0,1fr) 280px}}
+@media(max-width:730px){.planner{grid-template-columns:minmax(0,1fr);padding:7px}.dawn h1{font-size:clamp(39px,11vw,56px);text-wrap:balance}.jobs-top h2{font-size:23px}.open-work{font-size:13px}.work span{font-size:15px}.work small{font-size:13px}.work{gap:9px}.limits label{padding:8px 0}.work em{font-size:12px}.switch button{padding:10px 14px}.jobs-top{flex-wrap:wrap}}
+
+@media(max-width:730px){#work-list{max-height:400px}}
+.dawn>p{max-width:560px}

@@ -243,6 +243,10 @@ Unchecked bullets come first, followed by explicit commit follow-ups when there 
 
 ## Plan tonight
 
+![Tonight preview with sample tasks and limits](docs/tonight.png)
+
+[Phone layout](docs/phone.png) · [Morning brief](docs/morning.png)
+
 Nightshift runs in a terminal on a machine you keep awake. Its website is an editor for local files. It never launches your runner. Use the checkout or install it into your Python environment with `python -m pip install -e .`. Start in a folder with your trusted config. Run `python -m nightshift init --agent codex` once if needed. Claude Code and OpenCode presets use `--agent claude` and `--agent opencode`. For another noninteractive agent, set the config's agent array to the executable and arguments with a literal `{prompt}` placeholder. Test one disposable task and check sandbox permissions before overnight use. On Windows use a native executable instead of a shell wrapper.
 
 Add targets to `.nightshift/briefs/REPO.md` using the exact repo name from your config. Put estimates on individual lines.
