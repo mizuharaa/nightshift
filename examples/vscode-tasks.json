@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Nightshift: plan tonight",
+      "type": "process",
+      "command": "python",
+      "args": ["-m", "nightshift", "plan"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "problemMatcher": []
+    },
+    {
+      "label": "Nightshift: morning brief",
+      "type": "process",
+      "command": "python",
+      "args": ["-m", "nightshift", "morning"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "problemMatcher": []
+    }
+  ]
+}

@@ -5,6 +5,8 @@ from contextlib import closing
 import json
 from pathlib import Path
 import sqlite3
+import shutil
+import os
 import subprocess
 
 from .project import add_task, command, export_vault, graph, load_config, scan, task_id
@@ -27,7 +29,7 @@ def parser():
     p.add_argument("--state", default=".nightshift", help="private local state directory")
     sub = p.add_subparsers(dest="action", required=True)
     init = sub.add_parser("init", help="write an empty allowlist config; never overwrites")
-    init.add_argument("--agent", choices=("codex", "claude"), default="codex")
+    init.add_argument("--agent", choices=("codex", "claude", "opencode"), default="codex")
     sub.add_parser("scan", help="find proposed tasks in allowlisted repositories")
     sub.add_parser("propose", help="print JSON suggestions from git history and linked local notes; never queues work")
     sub.add_parser("queue", help="show tasks and approval status")
@@ -77,6 +79,18 @@ def main(argv=None):
             config = dict(EXAMPLE)
             if args.agent == "claude":
                 config["agent"] = ["claude", "-p", "{prompt}"]
+            elif args.agent == "opencode":
+                executable = "opencode"
+                if os.name == "nt":
+                    # Keep multiline prompts out of npm's cmd.exe shim.
+                    binary = shutil.which("opencode.exe")
+                    wrapper = shutil.which("opencode.cmd")
+                    if not binary and wrapper:
+                        native = Path(wrapper).parent / "node_modules/opencode-ai/bin/opencode.exe"
+                        if native.is_file():
+                            binary = str(native)
+                    executable = binary or "opencode.exe"
+                config["agent"] = [executable, "run", "{prompt}"]
             with config_path.open("x", encoding="utf-8") as destination:
                 destination.write(json.dumps(config, indent=2) + "\n")
             print(f"Created {config_path}. Add only repositories and checks you trust before running.")

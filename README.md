@@ -3,7 +3,7 @@
 You sleep. Your agent works through the queue. You review the branches in the morning.
 
 [Explore the website](https://nightshift-agent.true-fig-0828.chatgpt.site)
-or [read the design notes](docs/DESIGN.md).
+or [plan your first shift](#plan-tonight).
 
 Nightshift is a local runner for coding agents you already use. Pick the repos,
 set a check and a stopping point, then let it work on one small task at a time.
@@ -240,3 +240,36 @@ Keyboard access in the search dialog. Leave billing alone.
 
 Unchecked bullets come first, followed by explicit commit follow-ups when there is no open checklist, then a review of the latest commit. Run `python -m nightshift pick ID` to propose a current choice. It snapshots the instructions for that task's agent prompt. Changes to the brief or base invalidate old picks. Approval and execution remain separate. Instructions guide the model and cannot grant additional permissions.
 
+
+## Plan tonight
+
+Nightshift runs in a terminal on a machine you keep awake. Its website is an editor for local files. It never launches your runner. Use the checkout or install it into your Python environment with `python -m pip install -e .`. Start in a folder with your trusted config. Run `python -m nightshift init --agent codex` once if needed. Claude Code and OpenCode presets use `--agent claude` and `--agent opencode`. For another noninteractive agent, set the config's agent array to the executable and arguments with a literal `{prompt}` placeholder. Test one disposable task and check sandbox permissions before overnight use. On Windows use a native executable instead of a shell wrapper.
+
+Add targets to `.nightshift/briefs/REPO.md` using the exact repo name from your config. Put estimates on individual lines.
+
+```md
+# Search accessibility
+Keep the dialog layout. Only change keyboard behavior.
+- [ ] [fix:small] Restore focus after closing search
+- [ ] [test:medium] Cover keyboard navigation across results
+```
+
+1. Run `python -m nightshift plan` to list work and refresh `.nightshift/tonight.json`. Optionally filter with `--repo atlas --goal focus --kind fix --size small`. Kind accepts feature, fix, test, docs, chore or other. Size accepts small, medium, large or unrated. Untagged work is other/unrated. Estimates filter the list. They do not enforce hours, token use or lines changed.
+2. Open the file in Tonight. Select in execution order, choose a stop time and save shift.json. Filtering leaves earlier selections intact. Each checked item is one slice and uses one task slot. The saved count cannot exceed max_tasks. Stop time is the next occurrence of the selected local HH:MM.
+3. For each new suggestion run `python -m nightshift pick ID`. Inspect the proposal, instructions and check. Explicitly approve each wanted proposal with `python -m nightshift approve ID`. Already approved work needs no repeat approval. If a file changed, refresh before picking.
+4. Run `python -m nightshift run --plan PATH_TO_SHIFT_JSON` to execute only those approved IDs. Keep the same --config and --state before each subcommand. Omit --publish for local work. With --publish the draft PR budget counts attempts, including failed ones. A zero budget keeps every branch local.
+5. Run `python -m nightshift morning` and open morning.json in Morning brief. For check details use REVIEW.md. No merge happens automatically.
+
+### CLI and editor shortcuts
+
+Copy [the portable skill](skills/nightshift/SKILL.md) to the relevant location below, preserving an existing local skill if customized. Reload the client after installation.
+
+| Client | Entry point |
+| --- | --- |
+| Claude Code | ~/.claude/skills/nightshift/SKILL.md then /nightshift |
+| Codex CLI or IDE | ~/.agents/skills/nightshift/SKILL.md then $nightshift |
+| OpenCode | .opencode/skills/nightshift/SKILL.md in your workspace, then ask to use nightshift |
+| VS Code and compatible task runners | Merge [the process tasks](examples/vscode-tasks.json) into .vscode/tasks.json and run Nightshift: plan tonight |
+| Other IDE terminals | Run python -m nightshift plan |
+
+Use the host client's own permissions for any agent process. Installing a skill does not grant unattended access or activate a scheduler.

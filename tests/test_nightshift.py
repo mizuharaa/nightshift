@@ -84,6 +84,14 @@ class NightshiftTest(unittest.TestCase):
             code = main(["--config", str(self.config_path), "--state", str(self.state), *args])
         return code, output.getvalue()
 
+    def test_opencode_preset(self):
+        path = self.root / "opencode.json"
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(main(["--config", str(path), "init", "--agent", "opencode"]), 0)
+        command = load_config(path)["agent"]
+        self.assertIn(Path(command[0]).name, ("opencode", "opencode.exe"))
+        self.assertEqual(command[1:], ["run", "{prompt}"])
+
     def test_plan_filters_secondary_choice_and_only_proposes_on_pick(self):
         path = self.state / "briefs" / "fixture.md"
         path.parent.mkdir()
