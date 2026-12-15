@@ -148,8 +148,12 @@ def main(argv=None):
                     summary = report(db, state)
                     plan["counts"] = summary["counts"]
                     for item in plan["choices"]:
-                        item["outcomes"] = [f"{r['status']} · {r['title']}" for r in summary["tasks"]
-                                            if r["repo"] == item["repo"]]
+                        results = [r for r in summary["tasks"] if r["repo"] == item["repo"]]
+                        item["outcomes"] = [f"{r['status']} · {r['title']}" for r in results]
+                        item["reviews"] = [
+                            {key: r[key] for key in ("title", "branch", "commit", "files", "diff")}
+                            for r in results if r.get("commit")
+                        ]
                     json_write(state / "morning.json", plan)
                     for item in plan["choices"]:
                         print(item["repo"], item["id"], item["goal"], "(already queued)" if item["queued"] else "")

@@ -281,6 +281,8 @@ def report(db, state, run_id=None):
             value = result.get(check)
             text += f"\n{check.title()}: " + (f"exit {value['code']}; {value['reason'] or 'finished'}" if value else "not run") + "\n"
         text += f"\nDiff: {result.get('diff', 'not committed')}\n"
+        if result.get("commit"):
+            text += "\nChanged files:\n" + "".join(f"- `{path}`\n" for path in result["files"])
         if result.get("pr_url"):
             text += f"\nDraft PR: {result['pr_url']}\n"
         if result["status"] in ("ready", "needs-review"):

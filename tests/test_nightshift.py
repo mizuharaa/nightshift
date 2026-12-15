@@ -175,6 +175,15 @@ class NightshiftTest(unittest.TestCase):
         self.assertEqual((self.repo / "value.txt").read_text(), "dirty-main")
         self.assertTrue(Path(result["worktree"]).is_dir())
         self.assertEqual(self.git("show", f"{result['branch']}:value.txt"), "after")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(main(["--config", str(self.config_path), "--state", str(self.state), "morning"]), 0)
+        plan = json.loads((self.state / "morning.json").read_text(encoding="utf-8"))
+        review, = plan["choices"][0]["reviews"]
+        self.assertEqual(review["branch"], result["branch"])
+        self.assertEqual(review["commit"], result["commit"])
+        self.assertEqual(review["files"], ["value.txt"])
+        self.assertNotIn("worktree", review)
+        self.assertIn("`value.txt`", (self.state / "REVIEW.md").read_text(encoding="utf-8"))
         self.assertEqual(tasks(self.db)[0]["id"], identifier)
         self.assertIn("git merge --no-ff", (self.state / "REVIEW.md").read_text())
 
