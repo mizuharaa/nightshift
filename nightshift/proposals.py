@@ -71,7 +71,7 @@ def propose(config):
     return validate_proposals({"version": 1, "proposals": proposals})
 
 
-def morning(config, state, queued):
+def morning(config, state, queued, *, all_choices=False):
     """One choice per configured repository, without queue writes."""
     import json
     from .store import now
@@ -90,9 +90,38 @@ def morning(config, state, queued):
             goals = [(p["goal"], p["evidence"]) for p in suggestions if p["repo"] == name]
             goals.append((f"Review {sha[:8]} for a missing regression test. Add one only if needed.", "git:" + sha))
         existing = {t["goal"] for t in queued if t["repo"] == name}
-        goal, source = next(((g, s) for g, s in goals if g not in existing), goals[0])
+        if not all_choices:
+            goals = [next(((g, s) for g, s in goals if g not in existing), goals[0])]
         check = repo.get("check", [])
-        choices.append(dict(repo=name, goal=goal, title=goal[:100], evidence=source, brief=brief,
-                            latest=head[:180], check=check, queued=goal in existing,
-                            id=task_id(name, goal, json.dumps([sha, source, check, brief]))))
+        for goal, source in goals:
+            choices.append(dict(repo=name, goal=goal, title=goal[:100], evidence=source, brief=brief,
+                                latest=head[:180], check=check, queued=goal in existing,
+                                id=task_id(name, goal, json.dumps([sha, source, check, brief]))))
     return {"generated": now(), "choices": choices}
+
+
+KINDS = ("feature", "fix", "test", "docs", "chore", "other")
+SIZES = ("small", "medium", "large", "unrated")
+
+
+def tonight(config, state, queued, args):
+    """Combine existing queue entries with new suggestions, without queuing work."""
+    names = {r["name"] for r in config["repos"]}
+    if args.repo and args.repo not in names:
+        raise ValueError("Repository is not allowlisted.")
+    plan = morning(config, state, queued, all_choices=True)
+    items = [t for t in queued if t["repo"] in names and t["status"] in ("approved", "proposed")]
+    items.extend(t for t in plan["choices"] if not t["queued"])
+    result = {}
+    for item in items:
+        tag = re.match(r"\[(\w+):(\w+)\]\s+", item["goal"])
+        kind, size = tag.groups() if tag else ("other", "unrated")
+        if kind not in KINDS or size not in SIZES:
+            kind, size, tag = "other", "unrated", None
+        goal = item["goal"][tag.end():] if tag else item["goal"]
+        if ((args.repo and args.repo != item["repo"]) or (args.kind and args.kind != kind)
+                or (args.size and args.size != size) or args.goal.casefold() not in goal.casefold()):
+            continue
+        result[item["id"]] = dict(id=item["id"], repo=item["repo"], status=item.get("status", "suggested"),
+                                  kind=kind, size=size, goal=goal)
+    return {"generated": plan["generated"], "items": list(result.values()), "max_tasks": config["max_tasks"]}

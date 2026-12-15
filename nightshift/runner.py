@@ -252,6 +252,7 @@ def run_task(config, db, state, run_id, task, stop_at, publish_pr):
         result["diff"] = git(worktree, "diff", "--shortstat", base, "HEAD").stdout.strip()
         result.update(status="ready", reason="Checks passed; review the diff before merging.")
         if publish_pr:
+            result["publish_attempted"] = True
             error = publish(worktree, repo, branch, task, result, state, stop_at, timeout, log_dir)
             if error:
                 result.update(status="needs-review", reason=error)
@@ -314,8 +315,22 @@ def learn_merged(config, db):
     return added
 
 
-def run(config, db, state, *, until=None, max_tasks=None, watch=False, publish_pr=False, discover=False, poll_seconds=5):
+def run(config, db, state, *, until=None, max_tasks=None, watch=False, publish_pr=False, discover=False, poll_seconds=5, plan_path=None):
     state = Path(state).resolve()
+    selected = None
+    if plan_path is not None:
+        if watch or discover or until is not None or max_tasks is not None:
+            raise ValueError("A saved plan owns the task cap and deadline and cannot watch or discover.")
+        plan = json.loads(Path(plan_path).read_text(encoding="utf-8-sig"))
+        if not isinstance(plan, dict) or set(plan) != {"tasks", "until", "max_prs"}:
+            raise ValueError("Expected a shift file with tasks, until and max_prs.")
+        selected, until, prs = plan["tasks"], plan["until"], plan["max_prs"]
+        if (not isinstance(selected, list) or not 1 <= len(selected) <= config["max_tasks"]
+                or not all(isinstance(i, str) and re.fullmatch("[a-f0-9]{12}", i) for i in selected)
+                or len(set(selected)) != len(selected) or type(prs) is not int or not 0 <= prs <= len(selected)
+                or not isinstance(until, str) or not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", until)):
+            raise ValueError("Check plan IDs, task cap, PR limit and local HH:MM deadline.")
+        max_tasks = len(selected)
     stop_at = deadline(until)
     cap = config["max_tasks"] if max_tasks is None else max_tasks
     if not isinstance(cap, int) or isinstance(cap, bool) or cap < 1:
@@ -324,6 +339,11 @@ def run(config, db, state, *, until=None, max_tasks=None, watch=False, publish_p
     with runner_lock(state):
         if stop_reason(state, stop_at):
             raise ValueError(stop_reason(state, stop_at) + "; clear STOP with `nightshift resume` when ready.")
+        if selected:
+            allowed = {r["name"] for r in config["repos"]}
+            approved = {t["id"] for t in tasks(db) if t["repo"] in allowed and t["status"] == "approved"}
+            if not set(selected) <= approved:
+                raise ValueError("Every selected ID must be approved and still allowlisted. Nothing started.")
         with db:
             db.execute("UPDATE tasks SET status='interrupted' WHERE status='running'")
             db.execute("UPDATE runs SET status='interrupted', ended=?, reason='Previous process ended unexpectedly; retained worktrees require review.' WHERE status='running'", (now(),))
@@ -345,7 +365,8 @@ def run(config, db, state, *, until=None, max_tasks=None, watch=False, publish_p
                                 check = command(approved_repos[candidate["repo"]], "discovered task check")
                                 db.execute("UPDATE tasks SET status='approved', check_json=? WHERE id=?", (json.dumps(check), candidate["id"]))
                     last_scan = time.monotonic()
-                task = next((t for t in tasks(db) if t["status"] == "approved"), None)
+                task = next((t for t in tasks(db) if t["status"] == "approved"
+                             and (selected is None or t["id"] == selected[count])), None)
                 if task is None:
                     reason = "queue empty"
                     if not watch:
@@ -353,7 +374,10 @@ def run(config, db, state, *, until=None, max_tasks=None, watch=False, publish_p
                     time.sleep(min(poll_seconds, 1))
                     continue
                 set_status(db, task["id"], "running")
-                result = run_task(config, db, state, run_id, task, stop_at, publish_pr)
+                publish_this = publish_pr and (selected is None or prs > 0)
+                result = run_task(config, db, state, run_id, task, stop_at, publish_this)
+                if selected and publish_this and result.get("publish_attempted"):
+                    prs -= 1
                 record(db, run_id, task["id"], result)
                 report(db, state, run_id)
                 count += 1

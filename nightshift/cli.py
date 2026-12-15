@@ -8,7 +8,7 @@ import sqlite3
 import subprocess
 
 from .project import add_task, command, export_vault, graph, load_config, scan, task_id
-from .proposals import morning, propose
+from .proposals import KINDS, SIZES, morning, propose, tonight
 from .runner import learn_merged, report, run
 from .store import connect, json_write, now, runner_lock, tasks
 
@@ -31,6 +31,11 @@ def parser():
     sub.add_parser("scan", help="find proposed tasks in allowlisted repositories")
     sub.add_parser("propose", help="print JSON suggestions from git history and linked local notes; never queues work")
     sub.add_parser("queue", help="show tasks and approval status")
+    plan = sub.add_parser("plan", help="preview tonight's candidates without approving or running work")
+    plan.add_argument("--repo")
+    plan.add_argument("--goal", default="", help="case-insensitive text in the goal")
+    plan.add_argument("--kind", choices=KINDS)
+    plan.add_argument("--size", choices=SIZES)
     sub.add_parser("morning", help="refresh one suggestion per repo and export morning.json")
     sub.add_parser("pick", help="propose one current morning suggestion without approving it").add_argument("id")
     add = sub.add_parser("add", help="add your own project idea or bug fix")
@@ -44,6 +49,7 @@ def parser():
     retry = sub.add_parser("retry", help="explicitly requeue blocked/interrupted work in a NEW worktree")
     retry.add_argument("task")
     job = sub.add_parser("run", help="work sequentially until queue, cap, deadline or stop")
+    job.add_argument("--plan", help="run only explicitly approved IDs from a saved shift.json")
     job.add_argument("--until", help="local HH:MM or ISO timestamp with timezone")
     job.add_argument("--max-tasks", type=int)
     job.add_argument("--watch", action="store_true", help="wait for approved tasks until stopped or deadline")
@@ -111,8 +117,14 @@ def main(argv=None):
                 print("Saved human feedback. The runner includes the latest 30 lessons as advisory context.")
                 return 0
             config = load_config(args.config)
-            if args.action in ("morning", "pick"):
-                plan = morning(config, state, tasks(db))
+            if args.action == "plan":
+                plan = tonight(config, state, tasks(db), args)
+                json_write(state / "tonight.json", plan)
+                for item in plan["items"]:
+                    print(item["id"], item["status"], item["repo"], item["kind"], item["size"], item["goal"])
+                print(f"{len(plan['items'])} candidates. No work started.", state / "tonight.json")
+            elif args.action in ("morning", "pick"):
+                plan = morning(config, state, tasks(db), all_choices=args.action == "pick")
                 if args.action == "pick":
                     item = next((x for x in plan["choices"] if x["id"] == args.id), None)
                     if not item or item["queued"] or not add_task(db, item):
@@ -157,7 +169,8 @@ def main(argv=None):
                 print(f"Approved {args.task}; a new worktree will be used.")
             elif args.action == "run":
                 result = run(config, db, state, until=args.until, max_tasks=args.max_tasks,
-                             watch=args.watch, publish_pr=args.publish, discover=args.discover)
+                             watch=args.watch, publish_pr=args.publish, discover=args.discover,
+                             plan_path=args.plan)
                 print(json.dumps({"reason": result["run"]["reason"], "counts": result["counts"]}, indent=2))
                 print(state / "REVIEW.md")
             return 0

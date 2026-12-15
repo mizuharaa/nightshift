@@ -84,6 +84,38 @@ class NightshiftTest(unittest.TestCase):
             code = main(["--config", str(self.config_path), "--state", str(self.state), *args])
         return code, output.getvalue()
 
+    def test_plan_filters_secondary_choice_and_only_proposes_on_pick(self):
+        path = self.state / "briefs" / "fixture.md"
+        path.parent.mkdir()
+        path.write_text("- [ ] [feature:large] Add search\n- [ ] [fix:small] Repair search focus")
+        self.assertEqual(self.cli("plan", "--repo", "fixture", "--goal", "FOCUS",
+                                  "--kind", "fix", "--size", "small")[0], 0)
+        row, = json.loads((self.state / "tonight.json").read_text())["items"]
+        self.assertEqual(row["goal"], "Repair search focus")
+        self.assertFalse(tasks(self.db))
+        self.assertEqual(self.cli("pick", row["id"])[0], 0)
+        self.assertEqual(tasks(self.db)[0]["status"], "proposed")
+
+    def test_shift_scope_and_draft_budget(self):
+        other = self.approve("Unrelated")
+        first, second = self.approve("First"), self.approve("Second")
+        path = self.root / "shift.json"
+        def save(ids):
+            path.write_text(json.dumps(dict(tasks=ids, until="07:00", max_prs=1)))
+        with patch("nightshift.runner.run_task") as agent:
+            for ids in ([], [first, first], [first, "000000000000"]):
+                save(ids)
+                self.assertEqual(self.cli("run", "--plan", str(path))[0], 1)
+            save([second, first])
+            self.assertEqual(self.cli("run", "--plan", str(path), "--discover")[0], 1)
+            agent.assert_not_called()
+            agent.return_value = dict(status="blocked", title="example", reason="example", repo="fixture",
+                                      publish_attempted=True)
+            self.assertEqual(self.cli("run", "--plan", str(path), "--publish")[0], 0)
+            self.assertEqual([(c.args[4]["id"], c.args[-1]) for c in agent.call_args_list],
+                             [(second, True), (first, False)])
+            self.assertEqual(next(t for t in tasks(self.db) if t["id"] == other)["status"], "approved")
+
     def test_scan_is_read_only_deduplicated_and_proposed(self):
         before = self.git("status", "--porcelain")
         self.assertEqual(scan(self.config, self.db, self.state), 1)
