@@ -104,6 +104,22 @@ class NightshiftTest(unittest.TestCase):
         self.assertEqual(self.cli("pick", row["id"])[0], 0)
         self.assertEqual(tasks(self.db)[0]["status"], "proposed")
 
+    def test_muse_exports_filter_tasks_and_keep_private_instructions_local(self):
+        path = self.state / "briefs" / "fixture.md"
+        path.parent.mkdir()
+        path.write_text("Private instructions\n- [ ] [fix:small] Search\n- [ ] [fix:large] Longer")
+        for mode, flags in [("plan", ["--size", "small"]), ("morning", [])]:
+            self.assertEqual(self.cli(mode, "--muse", *flags)[0], 0)
+            raw = (self.state / f"muse-{mode}.json").read_text(encoding="utf-8")
+            self.assertNotIn("Private instructions", raw)
+            self.assertNotIn("Longer", raw)
+            self.assertNotIn("value.txt", raw)
+            packet = json.loads(raw)
+            self.assertIn("advice only", packet["request"])
+            entry, = packet["data"]["candidates" if mode == "plan" else "repos"]
+            self.assertIn("Search", entry["goal"])
+            self.assertFalse(tasks(self.db))
+
     def test_shift_scope_and_draft_budget(self):
         other = self.approve("Unrelated")
         first, second = self.approve("First"), self.approve("Second")

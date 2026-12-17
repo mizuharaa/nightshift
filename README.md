@@ -277,3 +277,9 @@ Copy [the portable skill](skills/nightshift/SKILL.md) to the relevant location b
 | Other IDE terminals | Run python -m nightshift plan |
 
 Use the host client's own permissions for any agent process. Installing a skill does not grant unattended access or activate a scheduler.
+
+### Ask Meta Muse for a second opinion
+
+Run `python -m nightshift plan --muse` or `python -m nightshift morning --muse`. Inspect the generated `.nightshift/muse-plan.json` or `.nightshift/muse-morning.json` before sharing it with your Muse. The first uses the same repo, goal, kind and size filters as the planner. The second summarizes last-run outcomes and the next suggestion per repo. Repo names, task IDs, goals and outcome titles can contain private information. The exporter excludes check commands, full briefs, logs and changed paths.
+
+The export stays local until you choose to share it. Review suggested IDs against a fresh plan before picking any. A Muse reply cannot approve a task or start a shift.
